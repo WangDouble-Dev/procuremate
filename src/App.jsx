@@ -44,7 +44,7 @@ const labels = {
     companies: "公司省份",
 };
 const schemas = {
-    companies: { company: "需求公司", province: "发往省份" },
+    companies: { company: "需求公司", province: "发往省份", deliveryNote: "送货事项" },
     suppliers: {
         brand: "品牌",
         aliases: "品牌别名（用 | 分隔）",
@@ -1112,7 +1112,7 @@ export default function App() {
                                                         </select>
                                                     ) : (
                                                         <input
-                                                            required={tab === "companies"}
+                                                            required={tab === "companies" && k === "company"}
                                                             value={form[k] ?? ""}
                                                             onChange={(e) =>
                                                                 setForm({ ...form, [k]: e.target.value })

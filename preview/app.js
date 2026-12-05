@@ -74410,7 +74410,7 @@ var labels = {
   companies: "\u516C\u53F8\u7701\u4EFD"
 };
 var schemas = {
-  companies: { company: "\u9700\u6C42\u516C\u53F8", province: "\u53D1\u5F80\u7701\u4EFD" },
+  companies: { company: "\u9700\u6C42\u516C\u53F8", province: "\u53D1\u5F80\u7701\u4EFD", deliveryNote: "\u9001\u8D27\u4E8B\u9879" },
   suppliers: {
     brand: "\u54C1\u724C",
     aliases: "\u54C1\u724C\u522B\u540D\uFF08\u7528 | \u5206\u9694\uFF09",
@@ -75156,7 +75156,7 @@ function App() {
       ) : /* @__PURE__ */ import_react2.default.createElement(
         "input",
         {
-          required: tab === "companies",
+          required: tab === "companies" && k === "company",
           value: form[k] ?? "",
           onChange: (e) => setForm({ ...form, [k]: e.target.value })
         }
