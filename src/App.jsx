@@ -4,7 +4,7 @@ import {
     companyProvince,
     provinceOptions,
 } from "./destination.mjs";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useLayoutEffect } from "react";
 import {
     inquiryRowKey,
     updateInquiryState,
@@ -84,6 +84,42 @@ export default function App() {
     const [editorOpen, setEditorOpen] = useState(false);
     const [notesExpanded, setNotesExpanded] = useState(false);
     const [contextMenu, setContextMenu] = useState(null);
+    const workTableScrollRef = useRef(null);
+    const workTableScrollPosition = useRef({ top: 0, left: 0 });
+    const previousTab = useRef("work");
+
+    useLayoutEffect(() => {
+        if (tab !== "work") return undefined;
+        return () => {
+            const scroll = workTableScrollRef.current;
+            if (scroll) {
+                workTableScrollPosition.current = {
+                    top: scroll.scrollTop,
+                    left: scroll.scrollLeft,
+                };
+            }
+        };
+    }, [tab]);
+
+    useLayoutEffect(() => {
+        const returningToWork = previousTab.current !== "work" && tab === "work";
+        previousTab.current = tab;
+        if (!returningToWork) return;
+        const scroll = workTableScrollRef.current;
+        if (!scroll) return;
+        const { top, left } = workTableScrollPosition.current;
+        scroll.scrollTop = top;
+        scroll.scrollLeft = left;
+    }, [tab]);
+
+    function resetWorkTableScroll() {
+        workTableScrollPosition.current = { top: 0, left: 0 };
+        const scroll = workTableScrollRef.current;
+        if (scroll) {
+            scroll.scrollTop = 0;
+            scroll.scrollLeft = 0;
+        }
+    }
     const doneIds = useMemo(() => {
         const marked = new Set(inquiryState);
         return new Set(
@@ -652,6 +688,7 @@ export default function App() {
                                                 )
                                             )
                                                 return;
+                                            resetWorkTableScroll();
                                             setInquiryState([]);
                                             disk.bindExcel(sourceExcel);
                                             setRows(next);
@@ -727,7 +764,16 @@ export default function App() {
                         </div>
                         <div className="pw-grid">
                             <section className="pw-sheet">
-                                <div className="pw-table-scroll">
+                                <div
+                                    ref={workTableScrollRef}
+                                    className="pw-table-scroll"
+                                    onScroll={(e) => {
+                                        workTableScrollPosition.current = {
+                                            top: e.currentTarget.scrollTop,
+                                            left: e.currentTarget.scrollLeft,
+                                        };
+                                    }}
+                                >
                                     <table>
                                         <thead>
                                             <tr>

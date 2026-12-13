@@ -1,5 +1,17 @@
-node_modules
-
-.dev-data/
+# npm 依赖、日志和安装包
+node_modules/
+npm-debug.log*
 *.tgz
+
+# 本地开发资料和 Excel 临时锁文件
+.dev-data/
+~$*.xls
+~$*.xlsx
+
+# Playwright 测试产物
+/test-results/
+/playwright-report/
+
+# 系统生成的目录元数据
 .DS_Store
+Thumbs.db

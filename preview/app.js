@@ -1097,7 +1097,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useReducer(reducer, initialArg, init);
         }
-        function useRef2(initialValue) {
+        function useRef3(initialValue) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useRef(initialValue);
         }
@@ -1109,7 +1109,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useInsertionEffect(create, deps);
         }
-        function useLayoutEffect(create, deps) {
+        function useLayoutEffect2(create, deps) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useLayoutEffect(create, deps);
         }
@@ -1888,10 +1888,10 @@ var require_react_development = __commonJS({
         exports.useId = useId;
         exports.useImperativeHandle = useImperativeHandle;
         exports.useInsertionEffect = useInsertionEffect;
-        exports.useLayoutEffect = useLayoutEffect;
+        exports.useLayoutEffect = useLayoutEffect2;
         exports.useMemo = useMemo2;
         exports.useReducer = useReducer;
-        exports.useRef = useRef2;
+        exports.useRef = useRef3;
         exports.useState = useState3;
         exports.useSyncExternalStore = useSyncExternalStore;
         exports.useTransition = useTransition;
@@ -74450,6 +74450,39 @@ function App() {
   const [editorOpen, setEditorOpen] = (0, import_react2.useState)(false);
   const [notesExpanded, setNotesExpanded] = (0, import_react2.useState)(false);
   const [contextMenu, setContextMenu] = (0, import_react2.useState)(null);
+  const workTableScrollRef = (0, import_react2.useRef)(null);
+  const workTableScrollPosition = (0, import_react2.useRef)({ top: 0, left: 0 });
+  const previousTab = (0, import_react2.useRef)("work");
+  (0, import_react2.useLayoutEffect)(() => {
+    if (tab !== "work") return void 0;
+    return () => {
+      const scroll = workTableScrollRef.current;
+      if (scroll) {
+        workTableScrollPosition.current = {
+          top: scroll.scrollTop,
+          left: scroll.scrollLeft
+        };
+      }
+    };
+  }, [tab]);
+  (0, import_react2.useLayoutEffect)(() => {
+    const returningToWork = previousTab.current !== "work" && tab === "work";
+    previousTab.current = tab;
+    if (!returningToWork) return;
+    const scroll = workTableScrollRef.current;
+    if (!scroll) return;
+    const { top, left } = workTableScrollPosition.current;
+    scroll.scrollTop = top;
+    scroll.scrollLeft = left;
+  }, [tab]);
+  function resetWorkTableScroll() {
+    workTableScrollPosition.current = { top: 0, left: 0 };
+    const scroll = workTableScrollRef.current;
+    if (scroll) {
+      scroll.scrollTop = 0;
+      scroll.scrollLeft = 0;
+    }
+  }
   const doneIds = (0, import_react2.useMemo)(() => {
     const marked = new Set(inquiryState);
     return new Set(
@@ -74886,6 +74919,7 @@ function App() {
           "\u5F00\u59CB\u65B0\u4E00\u8F6E\u8BE2\u4EF7\u5E76\u66FF\u6362\u5F53\u524D\u660E\u7EC6\uFF1F\u5BFC\u5165\u7684\u660E\u7EC6\u5C06\u5168\u90E8\u91CD\u7F6E\u4E3A\u672A\u8BE2\u4EF7\u3002"
         ))
           return;
+        resetWorkTableScroll();
         setInquiryState([]);
         disk.bindExcel(sourceExcel);
         setRows(next);
@@ -74925,95 +74959,108 @@ function App() {
       },
       notesExpanded ? "\u6536\u8D77" : `\u5C55\u5F00\u5168\u90E8\uFF08${generalNotes.length} \u6761\uFF09`
     )
-  ), /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-grid" }, /* @__PURE__ */ import_react2.default.createElement("section", { className: "pw-sheet" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-table-scroll" }, /* @__PURE__ */ import_react2.default.createElement("table", null, /* @__PURE__ */ import_react2.default.createElement("thead", null, /* @__PURE__ */ import_react2.default.createElement("tr", null, /* @__PURE__ */ import_react2.default.createElement("th", null, /* @__PURE__ */ import_react2.default.createElement(
-    "input",
+  ), /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-grid" }, /* @__PURE__ */ import_react2.default.createElement("section", { className: "pw-sheet" }, /* @__PURE__ */ import_react2.default.createElement(
+    "div",
     {
-      "aria-label": "\u9009\u62E9\u5F53\u524D\u7B5B\u9009\u7684\u5168\u90E8\u884C",
-      type: "checkbox",
-      checked: !!shown.length && shown.every((r) => selected.includes(r.id)),
-      onChange: (e) => {
-        setSelected(
-          e.target.checked ? [
-            .../* @__PURE__ */ new Set([
-              ...selected,
-              ...shown.map((r) => r.id)
-            ])
-          ] : selected.filter(
-            (id) => !shown.some((r) => r.id === id)
-          )
-        );
-        setManual("");
+      ref: workTableScrollRef,
+      className: "pw-table-scroll",
+      onScroll: (e) => {
+        workTableScrollPosition.current = {
+          top: e.currentTarget.scrollTop,
+          left: e.currentTarget.scrollLeft
+        };
       }
-    }
-  )), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u5E8F\u53F7"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u54C1\u724C / \u54C1\u540D"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u578B\u53F7"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u6570\u91CF"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u4F9B\u8D27\u5546 / \u8054\u7CFB\u65B9\u5F0F"))), /* @__PURE__ */ import_react2.default.createElement("tbody", null, shown.map((r, index) => {
-    const ss = suppliersFor(r, data.suppliers), notes = rowReminders(r, data);
-    return /* @__PURE__ */ import_react2.default.createElement(
-      "tr",
+    },
+    /* @__PURE__ */ import_react2.default.createElement("table", null, /* @__PURE__ */ import_react2.default.createElement("thead", null, /* @__PURE__ */ import_react2.default.createElement("tr", null, /* @__PURE__ */ import_react2.default.createElement("th", null, /* @__PURE__ */ import_react2.default.createElement(
+      "input",
       {
-        key: r.id,
-        onContextMenu: (e) => {
-          e.preventDefault();
-          setContextMenu({
-            x: e.clientX,
-            y: e.clientY,
-            row: r
-          });
-        },
-        className: [
-          ss.length ? "partner" : "",
-          doneIds.has(r.id) ? "pw-inquired" : ""
-        ].filter(Boolean).join(" ")
-      },
-      /* @__PURE__ */ import_react2.default.createElement("td", null, /* @__PURE__ */ import_react2.default.createElement(
-        "input",
-        {
-          "aria-label": `\u9009\u62E9 ${r.model}`,
-          type: "checkbox",
-          checked: selected.includes(r.id),
-          onChange: (e) => {
-            setSelected(
-              e.target.checked ? [...selected, r.id] : selected.filter((id) => id !== r.id)
-            );
-            setManual("");
-          }
+        "aria-label": "\u9009\u62E9\u5F53\u524D\u7B5B\u9009\u7684\u5168\u90E8\u884C",
+        type: "checkbox",
+        checked: !!shown.length && shown.every((r) => selected.includes(r.id)),
+        onChange: (e) => {
+          setSelected(
+            e.target.checked ? [
+              .../* @__PURE__ */ new Set([
+                ...selected,
+                ...shown.map((r) => r.id)
+              ])
+            ] : selected.filter(
+              (id) => !shown.some((r) => r.id === id)
+            )
+          );
+          setManual("");
         }
-      )),
-      /* @__PURE__ */ import_react2.default.createElement("td", { className: "mono pw-serial" }, serialOf(r, index), notes.map((note, i) => /* @__PURE__ */ import_react2.default.createElement(
-        "span",
+      }
+    )), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u5E8F\u53F7"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u54C1\u724C / \u54C1\u540D"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u578B\u53F7"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u6570\u91CF"), /* @__PURE__ */ import_react2.default.createElement("th", null, "\u4F9B\u8D27\u5546 / \u8054\u7CFB\u65B9\u5F0F"))), /* @__PURE__ */ import_react2.default.createElement("tbody", null, shown.map((r, index) => {
+      const ss = suppliersFor(r, data.suppliers), notes = rowReminders(r, data);
+      return /* @__PURE__ */ import_react2.default.createElement(
+        "tr",
         {
-          className: "pw-note-icon",
-          key: i,
-          "data-tooltip": noteLabel(note),
-          "aria-label": noteLabel(note)
+          key: r.id,
+          onContextMenu: (e) => {
+            e.preventDefault();
+            setContextMenu({
+              x: e.clientX,
+              y: e.clientY,
+              row: r
+            });
+          },
+          className: [
+            ss.length ? "partner" : "",
+            doneIds.has(r.id) ? "pw-inquired" : ""
+          ].filter(Boolean).join(" ")
         },
-        "!"
-      )), hasHistoryPrice(r, disk.history) && /* @__PURE__ */ import_react2.default.createElement(
-        "span",
-        {
-          className: "pw-history-badge",
-          title: "\u5DF2\u6709\u5386\u53F2\u6210\u4EA4\u4EF7",
-          "aria-label": "\u5DF2\u6709\u5386\u53F2\u6210\u4EA4\u4EF7"
-        },
-        "\u5386\u53F2\u4EF7"
-      )),
-      /* @__PURE__ */ import_react2.default.createElement("td", null, /* @__PURE__ */ import_react2.default.createElement("b", null, r.brand || "\u672A\u586B\u5199\u54C1\u724C"), /* @__PURE__ */ import_react2.default.createElement("small", null, r.name), r.note && /* @__PURE__ */ import_react2.default.createElement("small", null, r.note)),
-      /* @__PURE__ */ import_react2.default.createElement("td", { className: "mono" }, r.model || "\u672A\u586B\u5199\u578B\u53F7"),
-      /* @__PURE__ */ import_react2.default.createElement("td", null, r.quantity, " ", r.unit),
-      /* @__PURE__ */ import_react2.default.createElement("td", null, ss.length ? ss.map((s, i) => /* @__PURE__ */ import_react2.default.createElement("div", { key: i }, /* @__PURE__ */ import_react2.default.createElement("b", null, s.name || s.contact || "\u5DF2\u8BB0\u5F55\u8054\u7CFB\u65B9\u5F0F"), safeUrl(s.url) && /* @__PURE__ */ import_react2.default.createElement(
-        "a",
-        {
-          href: safeUrl(s.url),
-          target: "_blank",
-          rel: "noreferrer"
-        },
-        "\u6253\u5F00\u5E97\u94FA \u2197"
-      ), s.note && /* @__PURE__ */ import_react2.default.createElement("small", null, s.note), /* @__PURE__ */ import_react2.default.createElement("small", null, [
-        s.contact,
-        s.wechat && `\u5FAE\u4FE1 ${s.wechat}`,
-        s.phone
-      ].filter(Boolean).join(" \xB7 ") || "\u5C1A\u672A\u586B\u5199\u8054\u7CFB\u65B9\u5F0F"))) : /* @__PURE__ */ import_react2.default.createElement("span", { className: "muted" }, "\u5F85\u5BFB\u627E\u6E20\u9053"))
-    );
-  })))), !!rows.length && !shown.length && /* @__PURE__ */ import_react2.default.createElement("p", { className: "pw-empty" }, "\u6CA1\u6709\u7B26\u5408\u5F53\u524D\u641C\u7D22\u548C\u8BE2\u4EF7\u72B6\u6001\u7684\u660E\u7EC6\u3002"), !rows.length && /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-empty" }, /* @__PURE__ */ import_react2.default.createElement("span", null, "\u25A4"), /* @__PURE__ */ import_react2.default.createElement("h2", null, "\u5148\u6253\u5F00\u4E00\u5F20\u91C7\u8D2D\u9700\u6C42\u8868"), /* @__PURE__ */ import_react2.default.createElement("p", null, "\u652F\u6301 .xls / .xlsx\uFF1B\u53EF\u9009\u62E9\u5DE5\u4F5C\u8868\u548C\u8868\u5934\u884C\u3002", /* @__PURE__ */ import_react2.default.createElement("br", null), "\u5408\u4F5C\u4F9B\u8D27\u5546\u6807\u7EFF\uFF0C\u62A5\u4EF7\u6761\u4EF6\u9010\u884C\u6838\u5BF9\u3002"))), /* @__PURE__ */ import_react2.default.createElement("aside", null, /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-ticket" }, /* @__PURE__ */ import_react2.default.createElement("span", { className: "pw-label" }, "\u8BE2\u4EF7\u5355 \xB7 \u7EAF\u6587\u672C"), /* @__PURE__ */ import_react2.default.createElement("h2", null, "\u9009\u597D\u660E\u7EC6\uFF0C\u76F4\u63A5\u590D\u5236"), /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, destination.error || (destination.province ? `\u53D1\u5F80\uFF1A${destination.province}\uFF08\u6839\u636E\u516C\u53F8\u914D\u7F6E\u6216\u540D\u79F0\u8BC6\u522B\uFF09` : "\u9009\u4E2D\u660E\u7EC6\u540E\uFF0C\u6839\u636E\u9700\u6C42\u516C\u53F8\u8BC6\u522B\u53D1\u5F80\u7701\u4EFD\u3002")), /* @__PURE__ */ import_react2.default.createElement(
+        /* @__PURE__ */ import_react2.default.createElement("td", null, /* @__PURE__ */ import_react2.default.createElement(
+          "input",
+          {
+            "aria-label": `\u9009\u62E9 ${r.model}`,
+            type: "checkbox",
+            checked: selected.includes(r.id),
+            onChange: (e) => {
+              setSelected(
+                e.target.checked ? [...selected, r.id] : selected.filter((id) => id !== r.id)
+              );
+              setManual("");
+            }
+          }
+        )),
+        /* @__PURE__ */ import_react2.default.createElement("td", { className: "mono pw-serial" }, serialOf(r, index), notes.map((note, i) => /* @__PURE__ */ import_react2.default.createElement(
+          "span",
+          {
+            className: "pw-note-icon",
+            key: i,
+            "data-tooltip": noteLabel(note),
+            "aria-label": noteLabel(note)
+          },
+          "!"
+        )), hasHistoryPrice(r, disk.history) && /* @__PURE__ */ import_react2.default.createElement(
+          "span",
+          {
+            className: "pw-history-badge",
+            title: "\u5DF2\u6709\u5386\u53F2\u6210\u4EA4\u4EF7",
+            "aria-label": "\u5DF2\u6709\u5386\u53F2\u6210\u4EA4\u4EF7"
+          },
+          "\u5386\u53F2\u4EF7"
+        )),
+        /* @__PURE__ */ import_react2.default.createElement("td", null, /* @__PURE__ */ import_react2.default.createElement("b", null, r.brand || "\u672A\u586B\u5199\u54C1\u724C"), /* @__PURE__ */ import_react2.default.createElement("small", null, r.name), r.note && /* @__PURE__ */ import_react2.default.createElement("small", null, r.note)),
+        /* @__PURE__ */ import_react2.default.createElement("td", { className: "mono" }, r.model || "\u672A\u586B\u5199\u578B\u53F7"),
+        /* @__PURE__ */ import_react2.default.createElement("td", null, r.quantity, " ", r.unit),
+        /* @__PURE__ */ import_react2.default.createElement("td", null, ss.length ? ss.map((s, i) => /* @__PURE__ */ import_react2.default.createElement("div", { key: i }, /* @__PURE__ */ import_react2.default.createElement("b", null, s.name || s.contact || "\u5DF2\u8BB0\u5F55\u8054\u7CFB\u65B9\u5F0F"), safeUrl(s.url) && /* @__PURE__ */ import_react2.default.createElement(
+          "a",
+          {
+            href: safeUrl(s.url),
+            target: "_blank",
+            rel: "noreferrer"
+          },
+          "\u6253\u5F00\u5E97\u94FA \u2197"
+        ), s.note && /* @__PURE__ */ import_react2.default.createElement("small", null, s.note), /* @__PURE__ */ import_react2.default.createElement("small", null, [
+          s.contact,
+          s.wechat && `\u5FAE\u4FE1 ${s.wechat}`,
+          s.phone
+        ].filter(Boolean).join(" \xB7 ") || "\u5C1A\u672A\u586B\u5199\u8054\u7CFB\u65B9\u5F0F"))) : /* @__PURE__ */ import_react2.default.createElement("span", { className: "muted" }, "\u5F85\u5BFB\u627E\u6E20\u9053"))
+      );
+    })))
+  ), !!rows.length && !shown.length && /* @__PURE__ */ import_react2.default.createElement("p", { className: "pw-empty" }, "\u6CA1\u6709\u7B26\u5408\u5F53\u524D\u641C\u7D22\u548C\u8BE2\u4EF7\u72B6\u6001\u7684\u660E\u7EC6\u3002"), !rows.length && /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-empty" }, /* @__PURE__ */ import_react2.default.createElement("span", null, "\u25A4"), /* @__PURE__ */ import_react2.default.createElement("h2", null, "\u5148\u6253\u5F00\u4E00\u5F20\u91C7\u8D2D\u9700\u6C42\u8868"), /* @__PURE__ */ import_react2.default.createElement("p", null, "\u652F\u6301 .xls / .xlsx\uFF1B\u53EF\u9009\u62E9\u5DE5\u4F5C\u8868\u548C\u8868\u5934\u884C\u3002", /* @__PURE__ */ import_react2.default.createElement("br", null), "\u5408\u4F5C\u4F9B\u8D27\u5546\u6807\u7EFF\uFF0C\u62A5\u4EF7\u6761\u4EF6\u9010\u884C\u6838\u5BF9\u3002"))), /* @__PURE__ */ import_react2.default.createElement("aside", null, /* @__PURE__ */ import_react2.default.createElement("div", { className: "pw-ticket" }, /* @__PURE__ */ import_react2.default.createElement("span", { className: "pw-label" }, "\u8BE2\u4EF7\u5355 \xB7 \u7EAF\u6587\u672C"), /* @__PURE__ */ import_react2.default.createElement("h2", null, "\u9009\u597D\u660E\u7EC6\uFF0C\u76F4\u63A5\u590D\u5236"), /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, destination.error || (destination.province ? `\u53D1\u5F80\uFF1A${destination.province}\uFF08\u6839\u636E\u516C\u53F8\u914D\u7F6E\u6216\u540D\u79F0\u8BC6\u522B\uFF09` : "\u9009\u4E2D\u660E\u7EC6\u540E\uFF0C\u6839\u636E\u9700\u6C42\u516C\u53F8\u8BC6\u522B\u53D1\u5F80\u7701\u4EFD\u3002")), /* @__PURE__ */ import_react2.default.createElement(
     "button",
     {
       onClick: () => {
